@@ -7,7 +7,7 @@ Assigment Data Cleansing/
 │   ├── raw/
 │   │   └── automobileEDA_dirty_training.csv
 │   └── processed/
-│       └── automobileEDA_processed.csv
+│       └── automobile_processed.csv
 ├── src/
 │   └── pipeline.py
 ├── documentation/
@@ -36,7 +36,7 @@ Read CSV Raw  --> Cleaning & Encoding Transformation  -->  Export Clean CSV
 (data/raw/)             (Pipeline Functions)             (data/processed/)
 
 Lokasi Processed Dataset:
-data/processed/automobileEDA_processed.csv
+data/processed/automobile_processed.csv
 
 Ukuran Awal Dataset
 
@@ -189,13 +189,23 @@ data_raw['price'] = data_raw['price'].fillna(data_raw['price'].median())
 menggunakan ini karena "stroke" penyebarannnya normal, jadi pengisian data nullnya memakai mean
 sedangkan "horsepower" memiliki penyebaran data skew kanan dan "price" memiliki penyebaran data skew kanan juga sehingga mengharuskan untuk menggunakan median untuk mengisi colomn nullnya
 
+Contoh Hasil Sebelum dan Sesudah Data Cleaning (Bukti pada Baris Data):
+
+| Baris / Index | Kolom | Sebelum Cleaning (`automobileEDA_dirty_training.csv`) | Sesudah Cleaning (`automobile_processed.csv`) | Keterangan Perubahan |
+| :--- | :--- | :--- | :--- | :--- |
+| **Index 2** | `make` | `'ALFA-ROMERO'` | `'alfa-romero'` *(di-encode menjadi `0.014634`)* | Penulisan huruf kapital diseragamkan dengan `.lower().strip()` sehingga menyatu dengan kategori `'alfa-romero'`. |
+| **Index 3** | `transaction_date` | `'04-Jan-2025'` | `'2025-01-04'` | Format tanggal tidak standar diubah menjadi format ISO `YYYY-MM-DD` menggunakan `pd.to_datetime()`. |
+| **Index 15** | `num-of-doors` | `NaN` (kosong) | `'four'` | Nilai kosong pada kolom kategorikal diisi dengan nilai modus (`'four'`) menggunakan `.fillna()`. |
+| **Index 10** | `price` | `NaN` (kosong) | `0.129140` *(hasil median + scaling)* | Nilai kosong pada kolom numerik diisi dengan nilai median lalu dinormalisasi. |
+| **Index 52** | `stroke` | `NaN` (kosong) | `0.565814` *(hasil mean + scaling)* | Nilai kosong pada kolom berdistribusi normal diisi dengan nilai rata-rata (*mean*) lalu dinormalisasi. |
+
 Data Transformation 
 
 Nama kolom yang ditransformasi : 
 - symboling
 - diesel
 - gas
-Kolom ini dipilih karena data typenya masih int tujuannnya agar bisa dirubah ke int
+Kolom ini dipilih karena data typenya masih str tujuannya agar bisa dirubah ke int
 
  #   Column                  Non-Null Count  Dtype         
 ---  ------                  --------------  -----         
@@ -279,7 +289,4 @@ Kolom ini dipilih karena data typenya masih int tujuannnya agar bisa dirubah ke 
  33  drive-wheels_4wd        201 non-null    bool          
  34  drive-wheels_awd        201 non-null    bool          
  35  drive-wheels_fwd        201 non-null    bool          
- 36  drive-wheels_rwd        201 non-null    bool 
-
-
-
+ 36  drive-wheels_rwd        201 non-null    bool
